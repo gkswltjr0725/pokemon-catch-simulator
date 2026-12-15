@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1221">
+<title>관동지방 · 포켓몬 탐사</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<main aria-label="관동지방 포켓몬 탐사">
+  <section class="game" aria-label="야생 포켓몬 탐색">
+    <div class="field">
+      <canvas id="forest" aria-hidden="true"></canvas>
+      <div class="place"><svg viewBox="0 0 24 24"><path d="M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="2.6"/></svg>노을숲</div>
+      <div id="symbol" aria-hidden="true"><svg viewBox="0 0 15 18" shape-rendering="crispEdges"><path stroke="#17223a" stroke-width="1.6" paint-order="stroke" fill="#fff4bd" d="M3 1H12V3H14V9H11V11H9V12H6V9H8V7H10V5H5V7H1V3H3ZM6 14H9V17H6Z"/></svg></div>
+      <div class="caption" role="status"><strong id="name">풀숲에서 소리가 들린다!</strong><span id="result"></span></div>
+    </div>
+    <div class="controls">
+      <button id="choose" aria-haspopup="dialog"><img alt=""><span></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button id="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>탐색하기</button>
+      <button id="toss" disabled><svg viewBox="0 0 24 24"><path d="M3 19Q8 1 21 7m-3-5 3 5-5 3"/><circle cx="5" cy="18" r="3"/></svg>던지기</button>
+    </div>
+  </section>
+
+  <section class="collection" aria-label="도감과 포획 기록">
+    <header><h2><svg viewBox="0 0 24 24"><path d="M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3Zm9 2v15M6 9h3m6 0h3M6 13h3m6 0h3"/></svg>관동도감</h2><div id="progress"></div></header>
+    <progress max="151" value="0" aria-label="수집한 종류"></progress>
+    <nav aria-label="목록 보기">
+      <button id="all" aria-pressed="true">전체 도감</button>
+      <button id="owned" aria-pressed="false">수집 완료</button>
+      <button id="log" aria-pressed="false">포획 기록</button>
+      <button id="find" aria-label="도감 검색" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
+    </nav>
+    <input type="search" hidden placeholder="이름 또는 도감 번호 검색" aria-label="이름 또는 도감 번호 검색">
+    <div class="scroll"><div id="dex"></div><ol hidden></ol><p id="empty" hidden></p></div>
+    <p role="alert" id="warning"></p>
+  </section>
+</main>
+<dialog id="bag" aria-labelledby="bagTitle">
+  <header><h2 id="bagTitle">볼 선택</h2><button class="close" aria-label="닫기"></button></header>
+  <p>모든 볼의 포획 확률은 50%예요.</p>
+  <div id="choices"></div>
+</dialog>
+<dialog id="detail" aria-labelledby="species">
+  <header><b id="number"></b><button class="close" aria-label="닫기"></button></header>
+  <div id="large"></div><h2 id="species"></h2><p id="count"></p>
+</dialog>
+</body>
+</html>
+
