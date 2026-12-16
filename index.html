@@ -2,51 +2,227 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1221">
-<title>관동지방 · 포켓몬 탐사</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111820">
+<title>스마트로토무 · 관동 탐사</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="app.js"></script>
 </head>
 <body>
-<main aria-label="관동지방 포켓몬 탐사">
-  <section class="game" aria-label="야생 포켓몬 탐색">
-    <div class="field">
-      <canvas id="forest" aria-hidden="true"></canvas>
-      <div class="place"><svg viewBox="0 0 24 24"><path d="M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="2.6"/></svg>노을숲</div>
-      <div id="symbol" aria-hidden="true"><svg viewBox="0 0 15 18" shape-rendering="crispEdges"><path stroke="#17223a" stroke-width="1.6" paint-order="stroke" fill="#fff4bd" d="M3 1H12V3H14V9H11V11H9V12H6V9H8V7H10V5H5V7H1V3H3ZM6 14H9V17H6Z"/></svg></div>
-      <div class="caption" role="status"><strong id="name">풀숲에서 소리가 들린다!</strong><span id="result"></span></div>
+<main id="device" data-state="idle" aria-label="스마트로토무">
+  <!-- 외장과 얼굴은 화면 전환 중에도 기기에 남아 있다. -->
+  <div class="hardware" aria-hidden="true"><canvas id="caseArt"></canvas><i class="indicator"></i></div>
+  <div class="face" aria-hidden="true"><canvas id="rotomFace" width="78" height="26"></canvas></div>
+  <div class="bezel">
+    <div class="display">
+      <section class="field" aria-label="야생 포켓몬 탐색">
+        <canvas id="forest" aria-hidden="true"></canvas>
+        <canvas id="weather" aria-hidden="true"></canvas>
+        <div class="hud">
+          <button class="place" id="place" aria-label="현재 지역의 포켓몬 보기">
+            <svg class="pixelIcon" data-icon="pin" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="#162438" d="M6 0h4v1H6ZM4 1h2v1H4ZM10 1h2v1H10ZM3 2h1v1H3ZM12 2h1v1H12ZM2 3h1v1H2ZM7 3h2v1H7ZM13 3h1v1H13ZM2 4h1v1H2ZM6 4h1v1H6ZM9 4h1v1H9ZM13 4h1v1H13ZM2 5h1v1H2ZM5 5h1v1H5ZM10 5h1v1H10ZM13 5h1v1H13ZM2 6h1v1H2ZM5 6h1v1H5ZM10 6h1v1H10ZM13 6h1v1H13ZM2 7h1v1H2ZM6 7h1v1H6ZM9 7h1v1H9ZM13 7h1v1H13ZM2 8h1v1H2ZM7 8h2v1H7ZM13 8h1v1H13ZM3 9h1v1H3ZM12 9h1v1H12ZM3 10h1v1H3ZM12 10h1v1H12ZM4 11h1v1H4ZM11 11h1v1H11ZM5 12h1v1H5ZM10 12h1v1H10ZM6 13h1v1H6ZM9 13h1v1H9ZM7 14h2v1H7Z"/><path stroke="none" fill="#ff9981" d="M6 1h3v1H6ZM4 2h2v1H4ZM3 3h1v1H3ZM3 4h1v1H3Z"/><path stroke="none" fill="#ff5045" d="M9 1h1v1H9ZM6 2h5v1H6ZM5 3h2v1H5ZM9 3h3v1H9ZM4 4h2v1H4ZM10 4h2v1H10ZM3 5h2v1H3ZM11 5h1v1H11ZM3 6h2v1H3ZM11 6h1v1H11ZM3 7h3v1H3ZM10 7h1v1H10ZM3 8h4v1H3ZM9 8h2v1H9ZM4 9h6v1H4ZM5 10h5v1H5ZM6 11h3v1H6ZM7 12h1v1H7Z"/><path stroke="none" fill="#b82640" d="M11 2h1v1H11ZM12 3h1v1H12ZM12 4h1v1H12ZM12 5h1v1H12ZM12 6h1v1H12ZM11 7h2v1H11ZM11 8h2v1H11ZM10 9h2v1H10ZM4 10h1v1H4ZM10 10h2v1H10ZM5 11h1v1H5ZM9 11h2v1H9ZM6 12h1v1H6ZM8 12h2v1H8ZM7 13h2v1H7Z"/><path stroke="none" fill="#fffdf2" d="M4 3h1v1H4ZM7 4h2v1H7ZM6 5h4v1H6ZM6 6h4v1H6ZM7 7h2v1H7Z"/></svg>
+            <span><b id="where"></b><small>지역 수집 <strong id="localProgress"></strong></small></span>
+          </button>
+          <nav class="apps" aria-label="기기 앱">
+            <button id="openDex" aria-label="관동도감" title="관동도감 (D)" aria-keyshortcuts="D" aria-haspopup="dialog">
+              <svg class="pixelIcon" data-icon="dex" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="#162438" d="M3 0h11v1H3ZM2 1h1v1H2ZM14 1h1v1H14ZM1 2h1v1H1ZM14 2h1v1H14ZM1 3h1v1H1ZM8 3h3v1H8ZM14 3h1v1H14ZM1 4h1v1H1ZM7 4h1v1H7ZM11 4h1v1H11ZM14 4h1v1H14ZM1 5h1v1H1ZM6 5h1v1H6ZM12 5h1v1H12ZM14 5h1v1H14ZM1 6h1v1H1ZM6 6h1v1H6ZM8 6h3v1H8ZM12 6h1v1H12ZM14 6h1v1H14ZM1 7h1v1H1ZM6 7h3v1H6ZM10 7h3v1H10ZM14 7h1v1H14ZM1 8h1v1H1ZM6 8h1v1H6ZM8 8h3v1H8ZM12 8h1v1H12ZM14 8h1v1H14ZM1 9h1v1H1ZM6 9h1v1H6ZM12 9h1v1H12ZM14 9h1v1H14ZM1 10h1v1H1ZM7 10h1v1H7ZM11 10h1v1H11ZM14 10h1v1H14ZM1 11h1v1H1ZM8 11h3v1H8ZM14 11h1v1H14ZM1 12h1v1H1ZM3 12h12v1H3ZM1 13h1v1H1ZM13 13h1v1H13ZM1 14h1v1H1ZM14 14h1v1H14ZM2 15h12v1H2Z"/><path stroke="none" fill="#ff9981" d="M3 1h10v1H3ZM2 2h1v1H2ZM2 11h1v1H2Z"/><path stroke="none" fill="#ff5045" d="M13 1h1v1H13ZM3 2h1v1H3ZM5 2h8v1H5ZM2 3h1v1H2ZM5 3h3v1H5ZM11 3h2v1H11ZM2 4h1v1H2ZM5 4h2v1H5ZM12 4h1v1H12ZM2 5h1v1H2ZM5 5h1v1H5ZM2 6h1v1H2ZM5 6h1v1H5ZM2 7h1v1H2ZM5 7h1v1H5ZM2 8h1v1H2ZM5 8h1v1H5ZM2 9h1v1H2ZM5 9h1v1H5ZM2 10h1v1H2ZM5 10h2v1H5ZM12 10h1v1H12ZM3 11h1v1H3Z"/><path stroke="none" fill="#77273a" d="M4 2h1v1H4ZM4 3h1v1H4ZM4 4h1v1H4ZM4 5h1v1H4ZM4 6h1v1H4ZM4 7h1v1H4ZM4 8h1v1H4ZM4 9h1v1H4ZM4 10h1v1H4Z"/><path stroke="none" fill="#b82640" d="M13 2h1v1H13ZM3 3h1v1H3ZM13 3h1v1H13ZM3 4h1v1H3ZM13 4h1v1H13ZM3 5h1v1H3ZM13 5h1v1H13ZM3 6h1v1H3ZM13 6h1v1H13ZM3 7h1v1H3ZM13 7h1v1H13ZM3 8h1v1H3ZM13 8h1v1H13ZM3 9h1v1H3ZM13 9h1v1H13ZM3 10h1v1H3ZM13 10h1v1H13ZM4 11h4v1H4ZM11 11h3v1H11ZM2 12h1v1H2ZM2 14h1v1H2ZM13 14h1v1H13Z"/><path stroke="none" fill="#fffdf2" d="M8 4h3v1H8ZM7 5h5v1H7ZM7 6h1v1H7ZM11 6h1v1H11ZM7 8h1v1H7ZM11 8h1v1H11ZM7 9h3v1H7ZM4 13h9v1H4Z"/><path stroke="none" fill="#ffdf51" d="M9 7h1v1H9Z"/><path stroke="none" fill="#b0c8d3" d="M10 9h2v1H10ZM8 10h3v1H8ZM2 13h1v1H2ZM4 14h9v1H4Z"/><path stroke="none" fill="#e0f2f3" d="M3 13h1v1H3Z"/><path stroke="none" fill="#5c7a93" d="M3 14h1v1H3Z"/></svg><span>도감</span>
+            </button>
+            <button id="openMap" aria-label="월드맵" title="월드맵 (M)" aria-keyshortcuts="M" aria-haspopup="dialog">
+              <svg class="pixelIcon" data-icon="map" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="#162438" d="M9 0h4v1H9ZM8 1h1v1H8ZM13 1h1v1H13ZM4 2h2v1H4ZM7 2h1v1H7ZM10 2h2v1H10ZM14 2h1v1H14ZM2 3h2v1H2ZM6 3h2v1H6ZM9 3h1v1H9ZM12 3h1v1H12ZM14 3h1v1H14ZM0 4h2v1H0ZM6 4h2v1H6ZM10 4h2v1H10ZM14 4h2v1H14ZM0 5h1v1H0ZM6 5h1v1H6ZM8 5h1v1H8ZM13 5h1v1H13ZM15 5h1v1H15ZM0 6h1v1H0ZM6 6h1v1H6ZM9 6h1v1H9ZM12 6h1v1H12ZM15 6h1v1H15ZM0 7h1v1H0ZM6 7h1v1H6ZM9 7h3v1H9ZM15 7h1v1H15ZM0 8h1v1H0ZM6 8h1v1H6ZM10 8h1v1H10ZM15 8h1v1H15ZM0 9h1v1H0ZM6 9h1v1H6ZM15 9h1v1H15ZM0 10h1v1H0ZM6 10h1v1H6ZM15 10h1v1H15ZM0 11h1v1H0ZM6 11h1v1H6ZM13 11h3v1H13ZM0 12h1v1H0ZM4 12h3v1H4ZM10 12h4v1H10ZM0 13h1v1H0ZM2 13h2v1H2ZM6 13h2v1H6ZM10 13h2v1H10ZM0 14h2v1H0ZM8 14h3v1H8Z"/><path stroke="none" fill="#ff9981" d="M9 1h3v1H9ZM8 2h1v1H8Z"/><path stroke="none" fill="#ff5045" d="M12 1h1v1H12ZM9 2h1v1H9ZM12 2h1v1H12ZM8 3h1v1H8ZM8 4h2v1H8ZM12 4h1v1H12ZM9 5h2v1H9Z"/><path stroke="none" fill="#b82640" d="M13 2h1v1H13ZM13 3h1v1H13ZM13 4h1v1H13ZM7 5h1v1H7ZM11 5h2v1H11ZM8 6h1v1H8ZM10 6h2v1H10Z"/><path stroke="none" fill="#fffdf2" d="M4 3h1v1H4ZM10 3h2v1H10ZM2 4h1v1H2ZM1 5h1v1H1ZM1 6h1v1H1ZM1 7h1v1H1ZM4 7h1v1H4ZM1 8h1v1H1ZM3 8h1v1H3ZM1 9h1v1H1ZM1 10h1v1H1ZM1 11h1v1H1ZM11 11h1v1H11ZM1 12h1v1H1Z"/><path stroke="none" fill="#a8ed82" d="M5 3h1v1H5ZM3 4h2v1H3ZM2 5h3v1H2ZM2 6h2v1H2ZM12 7h2v1H12ZM11 8h1v1H11ZM13 8h1v1H13ZM4 9h1v1H4ZM11 9h3v1H11ZM2 10h3v1H2ZM14 10h1v1H14ZM2 11h3v1H2ZM12 11h1v1H12ZM2 12h1v1H2Z"/><path stroke="none" fill="#4cba73" d="M5 4h1v1H5ZM5 5h1v1H5ZM4 6h2v1H4ZM2 7h2v1H2ZM2 8h1v1H2ZM5 8h1v1H5ZM12 8h1v1H12ZM5 9h1v1H5ZM14 9h1v1H14ZM5 10h1v1H5ZM11 10h3v1H11ZM5 11h1v1H5ZM3 12h1v1H3ZM1 13h1v1H1Z"/><path stroke="none" fill="#92fff6" d="M14 5h1v1H14ZM13 6h1v1H13ZM2 9h1v1H2Z"/><path stroke="none" fill="#ffdf51" d="M7 6h1v1H7ZM7 7h2v1H7ZM8 8h2v1H8ZM7 9h1v1H7ZM8 10h1v1H8ZM7 11h1v1H7ZM7 12h2v1H7ZM8 13h1v1H8Z"/><path stroke="none" fill="#48cce5" d="M14 6h1v1H14ZM14 7h1v1H14ZM4 8h1v1H4ZM14 8h1v1H14ZM3 9h1v1H3Z"/><path stroke="none" fill="#145f7c" d="M5 7h1v1H5ZM10 10h1v1H10ZM8 11h1v1H8ZM10 11h1v1H10Z"/><path stroke="none" fill="#f69632" d="M7 8h1v1H7ZM8 9h3v1H8ZM9 10h1v1H9ZM9 11h1v1H9ZM9 12h1v1H9ZM9 13h1v1H9Z"/><path stroke="none" fill="#fff39a" d="M7 10h1v1H7Z"/></svg><span>지도</span>
+            </button>
+            <button id="openSettings" aria-label="설정" title="설정 (S)" aria-keyshortcuts="S" aria-haspopup="dialog">
+              <svg class="pixelIcon" data-icon="gear" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="#162438" d="M6 0h4v1H6ZM5 1h1v1H5ZM10 1h1v1H10ZM2 2h2v1H2ZM5 2h1v1H5ZM10 2h1v1H10ZM12 2h2v1H12ZM1 3h1v1H1ZM3 3h2v1H3ZM11 3h2v1H11ZM14 3h1v1H14ZM1 4h1v1H1ZM14 4h1v1H14ZM2 5h1v1H2ZM7 5h2v1H7ZM13 5h1v1H13ZM1 6h2v1H1ZM6 6h1v1H6ZM10 6h1v1H10ZM13 6h2v1H13ZM0 7h1v1H0ZM5 7h1v1H5ZM11 7h1v1H11ZM15 7h1v1H15ZM0 8h1v1H0ZM5 8h1v1H5ZM11 8h1v1H11ZM15 8h1v1H15ZM1 9h2v1H1ZM5 9h1v1H5ZM10 9h1v1H10ZM13 9h2v1H13ZM2 10h1v1H2ZM7 10h2v1H7ZM13 10h1v1H13ZM1 11h1v1H1ZM14 11h1v1H14ZM1 12h1v1H1ZM4 12h2v1H4ZM11 12h2v1H11ZM14 12h1v1H14ZM2 13h2v1H2ZM5 13h1v1H5ZM10 13h1v1H10ZM12 13h2v1H12ZM5 14h1v1H5ZM10 14h1v1H10ZM6 15h4v1H6Z"/><path stroke="none" fill="#fffdf2" d="M6 1h2v1H6ZM6 2h1v1H6ZM2 3h1v1H2ZM5 3h1v1H5ZM13 3h1v1H13ZM2 4h1v1H2ZM1 7h1v1H1ZM7 7h3v1H7ZM7 8h3v1H7ZM8 9h1v1H8Z"/><path stroke="none" fill="#e0f2f3" d="M8 1h2v1H8ZM3 5h1v1H3ZM1 8h1v1H1ZM7 9h1v1H7ZM9 9h1v1H9ZM2 11h1v1H2Z"/><path stroke="none" fill="#92fff6" d="M7 2h2v1H7ZM6 3h4v1H6ZM3 4h9v1H3ZM4 5h2v1H4ZM11 5h1v1H11ZM3 6h2v1H3ZM2 7h3v1H2ZM12 7h1v1H12ZM2 8h3v1H2Z"/><path stroke="none" fill="#48cce5" d="M9 2h1v1H9ZM10 3h1v1H10ZM12 4h2v1H12ZM12 5h1v1H12ZM12 6h1v1H12ZM13 7h2v1H13ZM12 8h3v1H12ZM3 9h2v1H3ZM12 9h1v1H12ZM3 10h3v1H3ZM11 10h1v1H11ZM3 11h9v1H3ZM2 12h1v1H2ZM6 12h2v1H6ZM7 13h1v1H7Z"/><path stroke="none" fill="#257fa8" d="M6 5h1v1H6ZM9 5h2v1H9ZM5 6h1v1H5ZM11 6h1v1H11ZM11 9h1v1H11ZM6 10h1v1H6ZM9 10h2v1H9ZM12 10h1v1H12ZM12 11h2v1H12ZM3 12h1v1H3ZM8 12h3v1H8ZM13 12h1v1H13ZM6 13h1v1H6ZM8 13h2v1H8ZM6 14h3v1H6Z"/><path stroke="none" fill="#b0c8d3" d="M7 6h3v1H7ZM6 7h1v1H6ZM10 7h1v1H10ZM6 8h1v1H6ZM10 8h1v1H10ZM6 9h1v1H6Z"/><path stroke="none" fill="#145f7c" d="M9 14h1v1H9Z"/></svg><span>설정</span>
+            </button>
+          </nav>
+        </div>
+        <div id="target" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+        <div id="symbol" aria-hidden="true"><svg viewBox="0 0 48 43" shape-rendering="crispEdges">
+          <g class="signal">
+            <path fill="#263341" d="M19 1H30V3H33V6H35V13H32V16H29V18H27V21H21V16H23V13H26V11H28V8H21V12H14V6H16V3H19ZM21 22H27V28H21Z"/>
+            <path fill="#ffdc43" d="M19 3H30V5H32V7H33V12H30V14H27V16H25V19H23V15H25V13H28V11H30V7H28V6H20V8H19V10H16V7H18V5H19ZM23 23H26V26H23Z"/>
+            <path fill="#fff9aa" d="M20 3H29V5H20ZM18 5H20V7H18Z"/>
+          </g>
+          <g class="shrub">
+            <path fill="#153d37" d="M2 28h4v2h4v2h3v-4h-2v-5H9v-4h3v2h3v3h3v3h3v2h3v-3h3v-3h3v-3h4v6h-2v5h3v-2h3v-2h3v-2h3v6h-2v4h4v2h-3v2h-3v2h-7v1H15v-1H8v-2H5v-2H2v-2h2v-3H2Z"/>
+            <path fill="#338248" d="M6 32h4v2h5v-5h-2v-4h3v3h3v3h3v2h4v-4h3v-3h2v5h-2v4h6v-2h3v-2h3v2h-2v4h3v1h-4v1H12v-1H7Z"/>
+            <path fill="#73bd41" d="M10 34h6v2h3v2h-7v-2h-2Zm5-7h3v3h3v2h3v2h-4v-2h-3v-2h-2Zm11 3h2v-3h2v-3h2v3h-2v5h-2v3h-2Zm5 6h5v-3h3v2h-2v3h-6Z"/>
+            <path fill="#c1eb56" d="M11 22h3v3h-3Zm20 1h2v3h-2Zm7 8h3v2h-3ZM6 31h3v2H6Z"/>
+          </g>
+          <g class="twinkle">
+            <path fill="#fff3ab" d="M5 14h2v6H5Zm-2 2h6v2H3ZM40 6h2v6h-2zm-2 2h6v2h-6Z"/>
+          </g>
+        </svg></div>
+        <canvas id="fieldFX" aria-hidden="true"></canvas>
+        <button id="interact" hidden aria-label="탐색하기"></button>
+        <div class="readout" role="status" aria-live="polite">
+          <div class="intel" hidden>
+            <span id="rarity" class="tier"></span><strong id="name"></strong><span id="odds"></span>
+          </div>
+          <div class="speech"><svg class="pixelIcon" data-icon="bolt" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="#162438" d="M8 0h6v1H8ZM7 1h1v1H7ZM13 1h1v1H13ZM6 2h1v1H6ZM12 2h1v1H12ZM5 3h1v1H5ZM11 3h1v1H11ZM4 4h1v1H4ZM10 4h1v1H10ZM4 5h1v1H4ZM9 5h6v1H9ZM3 6h1v1H3ZM13 6h1v1H13ZM2 7h1v1H2ZM12 7h1v1H12ZM1 8h5v1H1ZM11 8h1v1H11ZM5 9h1v1H5ZM10 9h1v1H10ZM4 10h1v1H4ZM9 10h1v1H9ZM4 11h1v1H4ZM8 11h1v1H8ZM3 12h1v1H3ZM7 12h1v1H7ZM3 13h1v1H3ZM6 13h1v1H6ZM2 14h1v1H2ZM4 14h1v1H4ZM2 15h2v1H2Z"/><path stroke="none" fill="#fff39a" d="M8 1h4v1H8ZM7 2h1v1H7ZM6 3h1v1H6ZM5 4h1v1H5Z"/><path stroke="none" fill="#ffdf51" d="M12 1h1v1H12ZM8 2h4v1H8ZM7 3h4v1H7ZM6 4h4v1H6ZM5 5h4v1H5ZM4 6h9v1H4ZM3 7h9v1H3ZM6 8h5v1H6ZM6 9h4v1H6ZM5 10h4v1H5ZM5 11h2v1H5ZM4 12h2v1H4ZM4 13h1v1H4Z"/><path stroke="none" fill="#f69632" d="M7 11h1v1H7ZM6 12h1v1H6ZM5 13h1v1H5ZM3 14h1v1H3Z"/></svg><span id="result"></span></div>
+        </div>
+        <button id="registered" hidden aria-label="새로 등록한 포켓몬 상세 보기"><span class="thumb"></span><span class="regText"><small>도감 등록 완료!</small><b></b><span class="entryLine"></span></span><span class="arrow">›</span></button>
+        <div class="controls">
+          <button id="choose" aria-haspopup="dialog"><img alt=""><span></span><svg class="pixelIcon" data-icon="chevron" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="currentColor" d="M1 4h3v1H1ZM12 4h3v1H12ZM1 5h4v1H1ZM11 5h4v1H11ZM2 6h4v1H2ZM10 6h4v1H10ZM3 7h4v1H3ZM9 7h4v1H9ZM4 8h8v1H4ZM5 9h6v1H5ZM6 10h4v1H6ZM7 11h2v1H7Z"/></svg><kbd>1</kbd></button>
+          <button id="search"><svg class="pixelIcon" data-icon="magnify" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="#162438" d="M4 0h4v1H4ZM2 1h2v1H2ZM8 1h2v1H8ZM1 2h1v1H1ZM10 2h1v1H10ZM1 3h1v1H1ZM10 3h1v1H10ZM0 4h1v1H0ZM11 4h1v1H11ZM0 5h1v1H0ZM11 5h1v1H11ZM0 6h1v1H0ZM11 6h1v1H11ZM0 7h1v1H0ZM11 7h1v1H11ZM1 8h1v1H1ZM10 8h3v1H10ZM1 9h1v1H1ZM9 9h1v1H9ZM12 9h2v1H12ZM2 10h2v1H2ZM7 10h2v1H7ZM13 10h2v1H13ZM4 11h4v1H4ZM9 11h2v1H9ZM14 11h2v1H14ZM10 12h2v1H10ZM15 12h1v1H15ZM11 13h2v1H11ZM15 13h1v1H15ZM12 14h3v1H12Z"/><path stroke="none" fill="#fffdf2" d="M4 1h1v1H4ZM7 1h1v1H7ZM2 2h1v1H2ZM2 3h1v1H2ZM4 3h2v1H4ZM1 4h1v1H1ZM3 4h1v1H3ZM1 5h1v1H1ZM3 5h1v1H3Z"/><path stroke="none" fill="#e0f2f3" d="M5 1h2v1H5ZM3 2h1v1H3ZM9 2h1v1H9ZM10 4h1v1H10ZM10 5h1v1H10ZM1 6h1v1H1ZM1 7h1v1H1ZM2 9h1v1H2Z"/><path stroke="none" fill="#92fff6" d="M4 2h1v1H4ZM6 2h2v1H6ZM3 3h1v1H3ZM6 3h3v1H6ZM2 4h1v1H2ZM4 4h5v1H4ZM2 5h1v1H2ZM4 5h4v1H4ZM3 6h4v1H3ZM4 7h2v1H4Z"/><path stroke="none" fill="#48cce5" d="M5 2h1v1H5ZM8 2h1v1H8ZM9 3h1v1H9ZM9 4h1v1H9ZM8 5h2v1H8ZM2 6h1v1H2ZM7 6h2v1H7ZM2 7h2v1H2ZM6 7h2v1H6ZM4 8h3v1H4Z"/><path stroke="none" fill="#257fa8" d="M9 6h1v1H9ZM8 7h2v1H8ZM7 8h2v1H7ZM4 9h3v1H4Z"/><path stroke="none" fill="#b0c8d3" d="M10 6h1v1H10ZM10 7h1v1H10ZM2 8h2v1H2ZM9 8h1v1H9ZM3 9h1v1H3ZM7 9h2v1H7ZM4 10h3v1H4Z"/><path stroke="none" fill="#314662" d="M10 9h1v1H10ZM9 10h1v1H9Z"/><path stroke="none" fill="#ffdf51" d="M11 9h1v1H11ZM10 10h1v1H10ZM12 10h1v1H12ZM11 11h1v1H11ZM13 11h1v1H13ZM12 12h1v1H12Z"/><path stroke="none" fill="#f69632" d="M11 10h1v1H11ZM12 11h1v1H12ZM13 12h2v1H13ZM13 13h2v1H13Z"/></svg><span>탐색하기</span><kbd>2</kbd></button>
+          <button id="toss" disabled><svg class="pixelIcon" data-icon="throw" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="#162438" d="M9 0h4v1H9ZM7 1h2v1H7ZM13 1h2v1H13ZM6 2h1v1H6ZM14 2h1v1H14ZM6 3h1v1H6ZM14 3h1v1H14ZM5 4h1v1H5ZM9 4h3v1H9ZM14 4h1v1H14ZM4 5h5v1H4ZM12 5h4v1H12ZM5 6h1v1H5ZM8 6h1v1H8ZM12 6h1v1H12ZM14 6h1v1H14ZM5 7h1v1H5ZM9 7h3v1H9ZM14 7h1v1H14ZM6 8h1v1H6ZM14 8h1v1H14ZM6 9h2v1H6ZM12 9h2v1H12ZM8 10h4v1H8Z"/><path stroke="none" fill="#ff9981" d="M9 1h2v1H9ZM7 2h1v1H7Z"/><path stroke="none" fill="#ff5045" d="M11 1h2v1H11ZM9 2h4v1H9ZM8 3h5v1H8ZM6 4h3v1H6ZM12 4h1v1H12Z"/><path stroke="none" fill="#fffdf2" d="M8 2h1v1H8ZM7 3h1v1H7ZM9 5h3v1H9ZM6 6h2v1H6ZM9 6h3v1H9ZM6 7h3v1H6ZM7 8h1v1H7Z"/><path stroke="none" fill="#b82640" d="M13 2h1v1H13ZM13 3h1v1H13ZM13 4h1v1H13Z"/><path stroke="none" fill="currentColor" d="M1 6h2v1H1ZM4 7h1v1H4ZM3 8h2v1H3ZM2 9h2v1H2ZM1 10h2v1H1ZM5 10h2v1H5ZM4 11h2v1H4ZM3 12h2v1H3ZM7 12h2v1H7ZM2 13h2v1H2ZM6 13h2v1H6ZM5 14h2v1H5Z"/><path stroke="none" fill="#e0f2f3" d="M13 6h1v1H13ZM12 7h1v1H12ZM8 8h4v1H8ZM8 9h1v1H8Z"/><path stroke="none" fill="#b0c8d3" d="M13 7h1v1H13ZM12 8h2v1H12ZM9 9h3v1H9Z"/></svg>던지기<kbd>3</kbd></button>
+        </div>
+        <p id="warning" role="alert"></p>
+      </section>
     </div>
-    <div class="controls">
-      <button id="choose" aria-haspopup="dialog"><img alt=""><span></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
-      <button id="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>탐색하기</button>
-      <button id="toss" disabled><svg viewBox="0 0 24 24"><path d="M3 19Q8 1 21 7m-3-5 3 5-5 3"/><circle cx="5" cy="18" r="3"/></svg>던지기</button>
-    </div>
-  </section>
-
-  <section class="collection" aria-label="도감과 포획 기록">
-    <header><h2><svg viewBox="0 0 24 24"><path d="M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3Zm9 2v15M6 9h3m6 0h3M6 13h3m6 0h3"/></svg>관동도감</h2><div id="progress"></div></header>
-    <progress max="151" value="0" aria-label="수집한 종류"></progress>
-    <nav aria-label="목록 보기">
-      <button id="all" aria-pressed="true">전체 도감</button>
-      <button id="owned" aria-pressed="false">수집 완료</button>
-      <button id="log" aria-pressed="false">포획 기록</button>
-      <button id="find" aria-label="도감 검색" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
-    </nav>
-    <input type="search" hidden placeholder="이름 또는 도감 번호 검색" aria-label="이름 또는 도감 번호 검색">
-    <div class="scroll"><div id="dex"></div><ol hidden></ol><p id="empty" hidden></p></div>
-    <p role="alert" id="warning"></p>
-  </section>
+  </div>
 </main>
-<dialog id="bag" aria-labelledby="bagTitle">
-  <header><h2 id="bagTitle">볼 선택</h2><button class="close" aria-label="닫기"></button></header>
-  <p>모든 볼의 포획 확률은 50%예요.</p>
-  <div id="choices"></div>
+
+<dialog id="collection" class="app collection" aria-labelledby="dexTitle">
+  <header class="bar">
+    <h2 id="dexTitle"><svg class="pixelIcon" data-icon="dex" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="#162438" d="M3 0h11v1H3ZM2 1h1v1H2ZM14 1h1v1H14ZM1 2h1v1H1ZM14 2h1v1H14ZM1 3h1v1H1ZM8 3h3v1H8ZM14 3h1v1H14ZM1 4h1v1H1ZM7 4h1v1H7ZM11 4h1v1H11ZM14 4h1v1H14ZM1 5h1v1H1ZM6 5h1v1H6ZM12 5h1v1H12ZM14 5h1v1H14ZM1 6h1v1H1ZM6 6h1v1H6ZM8 6h3v1H8ZM12 6h1v1H12ZM14 6h1v1H14ZM1 7h1v1H1ZM6 7h3v1H6ZM10 7h3v1H10ZM14 7h1v1H14ZM1 8h1v1H1ZM6 8h1v1H6ZM8 8h3v1H8ZM12 8h1v1H12ZM14 8h1v1H14ZM1 9h1v1H1ZM6 9h1v1H6ZM12 9h1v1H12ZM14 9h1v1H14ZM1 10h1v1H1ZM7 10h1v1H7ZM11 10h1v1H11ZM14 10h1v1H14ZM1 11h1v1H1ZM8 11h3v1H8ZM14 11h1v1H14ZM1 12h1v1H1ZM3 12h12v1H3ZM1 13h1v1H1ZM13 13h1v1H13ZM1 14h1v1H1ZM14 14h1v1H14ZM2 15h12v1H2Z"/><path stroke="none" fill="#ff9981" d="M3 1h10v1H3ZM2 2h1v1H2ZM2 11h1v1H2Z"/><path stroke="none" fill="#ff5045" d="M13 1h1v1H13ZM3 2h1v1H3ZM5 2h8v1H5ZM2 3h1v1H2ZM5 3h3v1H5ZM11 3h2v1H11ZM2 4h1v1H2ZM5 4h2v1H5ZM12 4h1v1H12ZM2 5h1v1H2ZM5 5h1v1H5ZM2 6h1v1H2ZM5 6h1v1H5ZM2 7h1v1H2ZM5 7h1v1H5ZM2 8h1v1H2ZM5 8h1v1H5ZM2 9h1v1H2ZM5 9h1v1H5ZM2 10h1v1H2ZM5 10h2v1H5ZM12 10h1v1H12ZM3 11h1v1H3Z"/><path stroke="none" fill="#77273a" d="M4 2h1v1H4ZM4 3h1v1H4ZM4 4h1v1H4ZM4 5h1v1H4ZM4 6h1v1H4ZM4 7h1v1H4ZM4 8h1v1H4ZM4 9h1v1H4ZM4 10h1v1H4Z"/><path stroke="none" fill="#b82640" d="M13 2h1v1H13ZM3 3h1v1H3ZM13 3h1v1H13ZM3 4h1v1H3ZM13 4h1v1H13ZM3 5h1v1H3ZM13 5h1v1H13ZM3 6h1v1H3ZM13 6h1v1H13ZM3 7h1v1H3ZM13 7h1v1H13ZM3 8h1v1H3ZM13 8h1v1H13ZM3 9h1v1H3ZM13 9h1v1H13ZM3 10h1v1H3ZM13 10h1v1H13ZM4 11h4v1H4ZM11 11h3v1H11ZM2 12h1v1H2ZM2 14h1v1H2ZM13 14h1v1H13Z"/><path stroke="none" fill="#fffdf2" d="M8 4h3v1H8ZM7 5h5v1H7ZM7 6h1v1H7ZM11 6h1v1H11ZM7 8h1v1H7ZM11 8h1v1H11ZM7 9h3v1H7ZM4 13h9v1H4Z"/><path stroke="none" fill="#ffdf51" d="M9 7h1v1H9Z"/><path stroke="none" fill="#b0c8d3" d="M10 9h2v1H10ZM8 10h3v1H8ZM2 13h1v1H2ZM4 14h9v1H4Z"/><path stroke="none" fill="#e0f2f3" d="M3 13h1v1H3Z"/><path stroke="none" fill="#5c7a93" d="M3 14h1v1H3Z"/></svg>관동도감</h2>
+    <button class="close" aria-label="도감 닫기"><i aria-hidden="true" class="keySurface"></i></button>
+  </header>
+  <div class="dexSummary">
+    <span>발견 <b id="seenCount">0</b></span>
+    <span>포획 <strong id="progress"></strong></span>
+    <progress max="151" value="0" aria-label="관동도감 수집 진행률"></progress>
+  </div>
+  <div class="dexTools">
+    <nav aria-label="도감 목록">
+      <button id="all" aria-pressed="true">전체</button>
+      <button id="local" aria-pressed="false">이 지역</button>
+      <button id="owned" aria-pressed="false">수집<span> 완료</span></button>
+      <button id="log" aria-pressed="false"><span>포획 </span>기록</button>
+    </nav>
+    <label class="dexArea">
+      <svg class="pixelIcon" data-icon="pin" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="#162438" d="M6 0h4v1H6ZM4 1h2v1H4ZM10 1h2v1H10ZM3 2h1v1H3ZM12 2h1v1H12ZM2 3h1v1H2ZM7 3h2v1H7ZM13 3h1v1H13ZM2 4h1v1H2ZM6 4h1v1H6ZM9 4h1v1H9ZM13 4h1v1H13ZM2 5h1v1H2ZM5 5h1v1H5ZM10 5h1v1H10ZM13 5h1v1H13ZM2 6h1v1H2ZM5 6h1v1H5ZM10 6h1v1H10ZM13 6h1v1H13ZM2 7h1v1H2ZM6 7h1v1H6ZM9 7h1v1H9ZM13 7h1v1H13ZM2 8h1v1H2ZM7 8h2v1H7ZM13 8h1v1H13ZM3 9h1v1H3ZM12 9h1v1H12ZM3 10h1v1H3ZM12 10h1v1H12ZM4 11h1v1H4ZM11 11h1v1H11ZM5 12h1v1H5ZM10 12h1v1H10ZM6 13h1v1H6ZM9 13h1v1H9ZM7 14h2v1H7Z"/><path stroke="none" fill="#ff9981" d="M6 1h3v1H6ZM4 2h2v1H4ZM3 3h1v1H3ZM3 4h1v1H3Z"/><path stroke="none" fill="#ff5045" d="M9 1h1v1H9ZM6 2h5v1H6ZM5 3h2v1H5ZM9 3h3v1H9ZM4 4h2v1H4ZM10 4h2v1H10ZM3 5h2v1H3ZM11 5h1v1H11ZM3 6h2v1H3ZM11 6h1v1H11ZM3 7h3v1H3ZM10 7h1v1H10ZM3 8h4v1H3ZM9 8h2v1H9ZM4 9h6v1H4ZM5 10h5v1H5ZM6 11h3v1H6ZM7 12h1v1H7Z"/><path stroke="none" fill="#b82640" d="M11 2h1v1H11ZM12 3h1v1H12ZM12 4h1v1H12ZM12 5h1v1H12ZM12 6h1v1H12ZM11 7h2v1H11ZM11 8h2v1H11ZM10 9h2v1H10ZM4 10h1v1H4ZM10 10h2v1H10ZM5 11h1v1H5ZM9 11h2v1H9ZM6 12h1v1H6ZM8 12h2v1H8ZM7 13h2v1H7Z"/><path stroke="none" fill="#fffdf2" d="M4 3h1v1H4ZM7 4h2v1H7ZM6 5h4v1H6ZM6 6h4v1H6ZM7 7h2v1H7Z"/></svg>
+      <select id="dexRegion" aria-label="출현 지역 필터"><option value="">모든 지역</option></select>
+    </label>
+    <button id="find" aria-label="도감 검색" aria-expanded="false" aria-controls="dexSearch"><svg class="pixelIcon" data-icon="magnify" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="#162438" d="M4 0h4v1H4ZM2 1h2v1H2ZM8 1h2v1H8ZM1 2h1v1H1ZM10 2h1v1H10ZM1 3h1v1H1ZM10 3h1v1H10ZM0 4h1v1H0ZM11 4h1v1H11ZM0 5h1v1H0ZM11 5h1v1H11ZM0 6h1v1H0ZM11 6h1v1H11ZM0 7h1v1H0ZM11 7h1v1H11ZM1 8h1v1H1ZM10 8h3v1H10ZM1 9h1v1H1ZM9 9h1v1H9ZM12 9h2v1H12ZM2 10h2v1H2ZM7 10h2v1H7ZM13 10h2v1H13ZM4 11h4v1H4ZM9 11h2v1H9ZM14 11h2v1H14ZM10 12h2v1H10ZM15 12h1v1H15ZM11 13h2v1H11ZM15 13h1v1H15ZM12 14h3v1H12Z"/><path stroke="none" fill="#fffdf2" d="M4 1h1v1H4ZM7 1h1v1H7ZM2 2h1v1H2ZM2 3h1v1H2ZM4 3h2v1H4ZM1 4h1v1H1ZM3 4h1v1H3ZM1 5h1v1H1ZM3 5h1v1H3Z"/><path stroke="none" fill="#e0f2f3" d="M5 1h2v1H5ZM3 2h1v1H3ZM9 2h1v1H9ZM10 4h1v1H10ZM10 5h1v1H10ZM1 6h1v1H1ZM1 7h1v1H1ZM2 9h1v1H2Z"/><path stroke="none" fill="#92fff6" d="M4 2h1v1H4ZM6 2h2v1H6ZM3 3h1v1H3ZM6 3h3v1H6ZM2 4h1v1H2ZM4 4h5v1H4ZM2 5h1v1H2ZM4 5h4v1H4ZM3 6h4v1H3ZM4 7h2v1H4Z"/><path stroke="none" fill="#48cce5" d="M5 2h1v1H5ZM8 2h1v1H8ZM9 3h1v1H9ZM9 4h1v1H9ZM8 5h2v1H8ZM2 6h1v1H2ZM7 6h2v1H7ZM2 7h2v1H2ZM6 7h2v1H6ZM4 8h3v1H4Z"/><path stroke="none" fill="#257fa8" d="M9 6h1v1H9ZM8 7h2v1H8ZM7 8h2v1H7ZM4 9h3v1H4Z"/><path stroke="none" fill="#b0c8d3" d="M10 6h1v1H10ZM10 7h1v1H10ZM2 8h2v1H2ZM9 8h1v1H9ZM3 9h1v1H3ZM7 9h2v1H7ZM4 10h3v1H4Z"/><path stroke="none" fill="#314662" d="M10 9h1v1H10ZM9 10h1v1H9Z"/><path stroke="none" fill="#ffdf51" d="M11 9h1v1H11ZM10 10h1v1H10ZM12 10h1v1H12ZM11 11h1v1H11ZM13 11h1v1H13ZM12 12h1v1H12Z"/><path stroke="none" fill="#f69632" d="M11 10h1v1H11ZM12 11h1v1H12ZM13 12h2v1H13ZM13 13h2v1H13Z"/></svg></button>
+    <input type="search" id="dexSearch" hidden placeholder="이름 또는 도감 번호" aria-label="이름 또는 도감 번호 검색">
+  </div>
+  <div class="scroll">
+    <div id="dex" aria-label="도감 번호순"></div>
+    <ol id="dexLog" hidden aria-label="잡은 순서"></ol>
+    <p id="empty" role="status" hidden></p>
+  </div>
 </dialog>
-<dialog id="detail" aria-labelledby="species">
-  <header><b id="number"></b><button class="close" aria-label="닫기"></button></header>
-  <div id="large"></div><h2 id="species"></h2><p id="count"></p>
+<dialog class="app" id="detail" aria-labelledby="species">
+  <header class="bar">
+    <h2><svg class="pixelIcon" data-icon="dex" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="#162438" d="M3 0h11v1H3ZM2 1h1v1H2ZM14 1h1v1H14ZM1 2h1v1H1ZM14 2h1v1H14ZM1 3h1v1H1ZM8 3h3v1H8ZM14 3h1v1H14ZM1 4h1v1H1ZM7 4h1v1H7ZM11 4h1v1H11ZM14 4h1v1H14ZM1 5h1v1H1ZM6 5h1v1H6ZM12 5h1v1H12ZM14 5h1v1H14ZM1 6h1v1H1ZM6 6h1v1H6ZM8 6h3v1H8ZM12 6h1v1H12ZM14 6h1v1H14ZM1 7h1v1H1ZM6 7h3v1H6ZM10 7h3v1H10ZM14 7h1v1H14ZM1 8h1v1H1ZM6 8h1v1H6ZM8 8h3v1H8ZM12 8h1v1H12ZM14 8h1v1H14ZM1 9h1v1H1ZM6 9h1v1H6ZM12 9h1v1H12ZM14 9h1v1H14ZM1 10h1v1H1ZM7 10h1v1H7ZM11 10h1v1H11ZM14 10h1v1H14ZM1 11h1v1H1ZM8 11h3v1H8ZM14 11h1v1H14ZM1 12h1v1H1ZM3 12h12v1H3ZM1 13h1v1H1ZM13 13h1v1H13ZM1 14h1v1H1ZM14 14h1v1H14ZM2 15h12v1H2Z"/><path stroke="none" fill="#ff9981" d="M3 1h10v1H3ZM2 2h1v1H2ZM2 11h1v1H2Z"/><path stroke="none" fill="#ff5045" d="M13 1h1v1H13ZM3 2h1v1H3ZM5 2h8v1H5ZM2 3h1v1H2ZM5 3h3v1H5ZM11 3h2v1H11ZM2 4h1v1H2ZM5 4h2v1H5ZM12 4h1v1H12ZM2 5h1v1H2ZM5 5h1v1H5ZM2 6h1v1H2ZM5 6h1v1H5ZM2 7h1v1H2ZM5 7h1v1H5ZM2 8h1v1H2ZM5 8h1v1H5ZM2 9h1v1H2ZM5 9h1v1H5ZM2 10h1v1H2ZM5 10h2v1H5ZM12 10h1v1H12ZM3 11h1v1H3Z"/><path stroke="none" fill="#77273a" d="M4 2h1v1H4ZM4 3h1v1H4ZM4 4h1v1H4ZM4 5h1v1H4ZM4 6h1v1H4ZM4 7h1v1H4ZM4 8h1v1H4ZM4 9h1v1H4ZM4 10h1v1H4Z"/><path stroke="none" fill="#b82640" d="M13 2h1v1H13ZM3 3h1v1H3ZM13 3h1v1H13ZM3 4h1v1H3ZM13 4h1v1H13ZM3 5h1v1H3ZM13 5h1v1H13ZM3 6h1v1H3ZM13 6h1v1H13ZM3 7h1v1H3ZM13 7h1v1H13ZM3 8h1v1H3ZM13 8h1v1H13ZM3 9h1v1H3ZM13 9h1v1H13ZM3 10h1v1H3ZM13 10h1v1H13ZM4 11h4v1H4ZM11 11h3v1H11ZM2 12h1v1H2ZM2 14h1v1H2ZM13 14h1v1H13Z"/><path stroke="none" fill="#fffdf2" d="M8 4h3v1H8ZM7 5h5v1H7ZM7 6h1v1H7ZM11 6h1v1H11ZM7 8h1v1H7ZM11 8h1v1H11ZM7 9h3v1H7ZM4 13h9v1H4Z"/><path stroke="none" fill="#ffdf51" d="M9 7h1v1H9Z"/><path stroke="none" fill="#b0c8d3" d="M10 9h2v1H10ZM8 10h3v1H8ZM2 13h1v1H2ZM4 14h9v1H4Z"/><path stroke="none" fill="#e0f2f3" d="M3 13h1v1H3Z"/><path stroke="none" fill="#5c7a93" d="M3 14h1v1H3Z"/></svg>도감 상세</h2>
+    <button class="close" aria-label="상세 화면 닫기"><i aria-hidden="true" class="keySurface"></i></button>
+  </header>
+  <div class="entryScroll">
+    <div class="entrySpread">
+      <div class="entryPrint"><div id="large"></div><b id="number"></b></div>
+      <div class="entryInfo">
+        <div class="entryHeading"><h2 id="species"></h2><span id="detailTier" class="tier"></span></div>
+        <div class="entryStats">
+          <p id="count"></p>
+          <button id="replayCry" hidden><svg class="pixelIcon" data-icon="speaker" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="#162438" d="M7 1h2v1H7ZM6 2h1v1H6ZM8 2h1v1H8ZM5 3h1v1H5ZM8 3h1v1H8ZM4 4h1v1H4ZM8 4h1v1H8ZM1 5h3v1H1ZM8 5h1v1H8ZM0 6h1v1H0ZM3 6h1v1H3ZM8 6h1v1H8ZM0 7h1v1H0ZM3 7h1v1H3ZM8 7h1v1H8ZM0 8h1v1H0ZM3 8h1v1H3ZM8 8h1v1H8ZM0 9h1v1H0ZM3 9h1v1H3ZM8 9h1v1H8ZM1 10h3v1H1ZM8 10h1v1H8ZM4 11h1v1H4ZM8 11h1v1H8ZM5 12h1v1H5ZM8 12h1v1H8ZM6 13h1v1H6ZM8 13h1v1H8ZM7 14h2v1H7Z"/><path stroke="none" fill="#92fff6" d="M7 2h1v1H7ZM6 4h1v1H6ZM5 5h2v1H5ZM4 6h3v1H4ZM4 7h3v1H4ZM4 8h1v1H4Z"/><path stroke="none" fill="currentColor" d="M12 2h2v1H12ZM13 3h2v1H13ZM10 4h2v1H10ZM14 4h2v1H14ZM11 5h2v1H11ZM14 5h2v1H14ZM11 6h2v1H11ZM14 6h2v1H14ZM11 7h2v1H11ZM14 7h2v1H14ZM11 8h2v1H11ZM14 8h2v1H14ZM11 9h2v1H11ZM14 9h2v1H14ZM10 10h2v1H10ZM14 10h2v1H14ZM13 11h2v1H13ZM12 12h2v1H12Z"/><path stroke="none" fill="#fffdf2" d="M6 3h1v1H6ZM5 4h1v1H5ZM4 5h1v1H4ZM1 7h1v1H1ZM1 8h1v1H1Z"/><path stroke="none" fill="#48cce5" d="M7 3h1v1H7ZM7 4h1v1H7ZM7 5h1v1H7ZM7 6h1v1H7ZM7 7h1v1H7ZM5 8h3v1H5ZM4 9h4v1H4ZM4 10h3v1H4ZM5 11h2v1H5ZM6 12h1v1H6Z"/><path stroke="none" fill="#e0f2f3" d="M1 6h2v1H1Z"/><path stroke="none" fill="#b0c8d3" d="M2 7h1v1H2ZM2 8h1v1H2ZM1 9h2v1H1Z"/><path stroke="none" fill="#257fa8" d="M7 10h1v1H7ZM7 11h1v1H7ZM7 12h1v1H7ZM7 13h1v1H7Z"/></svg><span>울음소리 듣기</span></button>
+        </div>
+        <h3>출현 지역</h3>
+        <div id="links"></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="atlas" class="app" aria-labelledby="atlasTitle">
+  <header class="bar">
+    <h2 id="atlasTitle"><svg class="pixelIcon" data-icon="map" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="#162438" d="M9 0h4v1H9ZM8 1h1v1H8ZM13 1h1v1H13ZM4 2h2v1H4ZM7 2h1v1H7ZM10 2h2v1H10ZM14 2h1v1H14ZM2 3h2v1H2ZM6 3h2v1H6ZM9 3h1v1H9ZM12 3h1v1H12ZM14 3h1v1H14ZM0 4h2v1H0ZM6 4h2v1H6ZM10 4h2v1H10ZM14 4h2v1H14ZM0 5h1v1H0ZM6 5h1v1H6ZM8 5h1v1H8ZM13 5h1v1H13ZM15 5h1v1H15ZM0 6h1v1H0ZM6 6h1v1H6ZM9 6h1v1H9ZM12 6h1v1H12ZM15 6h1v1H15ZM0 7h1v1H0ZM6 7h1v1H6ZM9 7h3v1H9ZM15 7h1v1H15ZM0 8h1v1H0ZM6 8h1v1H6ZM10 8h1v1H10ZM15 8h1v1H15ZM0 9h1v1H0ZM6 9h1v1H6ZM15 9h1v1H15ZM0 10h1v1H0ZM6 10h1v1H6ZM15 10h1v1H15ZM0 11h1v1H0ZM6 11h1v1H6ZM13 11h3v1H13ZM0 12h1v1H0ZM4 12h3v1H4ZM10 12h4v1H10ZM0 13h1v1H0ZM2 13h2v1H2ZM6 13h2v1H6ZM10 13h2v1H10ZM0 14h2v1H0ZM8 14h3v1H8Z"/><path stroke="none" fill="#ff9981" d="M9 1h3v1H9ZM8 2h1v1H8Z"/><path stroke="none" fill="#ff5045" d="M12 1h1v1H12ZM9 2h1v1H9ZM12 2h1v1H12ZM8 3h1v1H8ZM8 4h2v1H8ZM12 4h1v1H12ZM9 5h2v1H9Z"/><path stroke="none" fill="#b82640" d="M13 2h1v1H13ZM13 3h1v1H13ZM13 4h1v1H13ZM7 5h1v1H7ZM11 5h2v1H11ZM8 6h1v1H8ZM10 6h2v1H10Z"/><path stroke="none" fill="#fffdf2" d="M4 3h1v1H4ZM10 3h2v1H10ZM2 4h1v1H2ZM1 5h1v1H1ZM1 6h1v1H1ZM1 7h1v1H1ZM4 7h1v1H4ZM1 8h1v1H1ZM3 8h1v1H3ZM1 9h1v1H1ZM1 10h1v1H1ZM1 11h1v1H1ZM11 11h1v1H11ZM1 12h1v1H1Z"/><path stroke="none" fill="#a8ed82" d="M5 3h1v1H5ZM3 4h2v1H3ZM2 5h3v1H2ZM2 6h2v1H2ZM12 7h2v1H12ZM11 8h1v1H11ZM13 8h1v1H13ZM4 9h1v1H4ZM11 9h3v1H11ZM2 10h3v1H2ZM14 10h1v1H14ZM2 11h3v1H2ZM12 11h1v1H12ZM2 12h1v1H2Z"/><path stroke="none" fill="#4cba73" d="M5 4h1v1H5ZM5 5h1v1H5ZM4 6h2v1H4ZM2 7h2v1H2ZM2 8h1v1H2ZM5 8h1v1H5ZM12 8h1v1H12ZM5 9h1v1H5ZM14 9h1v1H14ZM5 10h1v1H5ZM11 10h3v1H11ZM5 11h1v1H5ZM3 12h1v1H3ZM1 13h1v1H1Z"/><path stroke="none" fill="#92fff6" d="M14 5h1v1H14ZM13 6h1v1H13ZM2 9h1v1H2Z"/><path stroke="none" fill="#ffdf51" d="M7 6h1v1H7ZM7 7h2v1H7ZM8 8h2v1H8ZM7 9h1v1H7ZM8 10h1v1H8ZM7 11h1v1H7ZM7 12h2v1H7ZM8 13h1v1H8Z"/><path stroke="none" fill="#48cce5" d="M14 6h1v1H14ZM14 7h1v1H14ZM4 8h1v1H4ZM14 8h1v1H14ZM3 9h1v1H3Z"/><path stroke="none" fill="#145f7c" d="M5 7h1v1H5ZM10 10h1v1H10ZM8 11h1v1H8ZM10 11h1v1H10Z"/><path stroke="none" fill="#f69632" d="M7 8h1v1H7ZM8 9h3v1H8ZM9 10h1v1H9ZM9 11h1v1H9ZM9 12h1v1H9ZM9 13h1v1H9Z"/><path stroke="none" fill="#fff39a" d="M7 10h1v1H7Z"/></svg>월드맵</h2>
+    <button class="close" aria-label="월드맵 닫기"><i aria-hidden="true" class="keySurface"></i></button>
+  </header>
+  <div class="mapBody">
+    <div class="mapStage">
+      <div id="mapImage">
+        <canvas id="world" width="360" height="225" aria-label="관동지방 탐험 지도"></canvas>
+        <canvas id="routeTrack" width="360" height="225" aria-hidden="true"></canvas>
+        <div id="pins" role="group" aria-label="지도에서 지역 선택"></div>
+      </div>
+    </div>
+    <div class="routeBook">
+      <div class="routeHeader">
+        <strong id="routeHeading">탐험 지역</strong>
+        <button id="showRoster" aria-controls="mapRoster" aria-expanded="false"></button>
+      </div>
+      <div id="destinations" role="group" aria-label="지역별 수집 현황"></div>
+      <div id="mapRoster" hidden tabindex="0" aria-labelledby="routeHeading"></div>
+    </div>
+    <div class="mapInfo">
+      <div class="focusArea" aria-live="polite"><strong id="areaName"></strong><small id="areaStats"></small></div>
+      <div id="areaRates" aria-label="등급별 출현율"></div>
+    </div>
+    <div class="routeAction">
+      <p id="depart" hidden>이동하면 지금 만난 포켓몬과 헤어져요.</p>
+      <button id="travel"></button>
+    </div>
+  </div>
+</dialog>
+<dialog id="bag" class="app" aria-labelledby="bagTitle">
+  <header class="bar">
+    <h2 id="bagTitle"><svg class="pixelIcon" data-icon="bag" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="#162438" d="M6 0h4v1H6ZM5 1h1v1H5ZM10 1h1v1H10ZM4 2h1v1H4ZM6 2h4v1H6ZM11 2h1v1H11ZM2 3h12v1H2ZM1 4h1v1H1ZM14 4h1v1H14ZM1 5h1v1H1ZM14 5h1v1H14ZM0 6h1v1H0ZM15 6h1v1H15ZM0 7h1v1H0ZM6 7h4v1H6ZM15 7h1v1H15ZM0 8h1v1H0ZM5 8h1v1H5ZM10 8h1v1H10ZM15 8h1v1H15ZM0 9h6v1H0ZM10 9h6v1H10ZM0 10h1v1H0ZM5 10h1v1H5ZM10 10h1v1H10ZM15 10h1v1H15ZM0 11h1v1H0ZM6 11h1v1H6ZM9 11h1v1H9ZM15 11h1v1H15ZM0 12h1v1H0ZM6 12h4v1H6ZM15 12h1v1H15ZM0 13h1v1H0ZM15 13h1v1H15ZM1 14h1v1H1ZM14 14h1v1H14ZM2 15h12v1H2Z"/><path stroke="none" fill="#ffdf51" d="M6 1h4v1H6ZM5 2h1v1H5ZM6 8h4v1H6ZM6 9h1v1H6ZM9 9h1v1H9ZM6 10h1v1H6ZM7 11h2v1H7Z"/><path stroke="none" fill="#f69632" d="M10 2h1v1H10ZM9 10h1v1H9Z"/><path stroke="none" fill="#ff9981" d="M2 4h10v1H2ZM2 5h1v1H2ZM1 6h1v1H1Z"/><path stroke="none" fill="#ff5045" d="M12 4h2v1H12ZM3 5h10v1H3ZM2 6h12v1H2ZM1 7h5v1H1ZM10 7h4v1H10ZM1 8h4v1H1ZM11 8h3v1H11ZM2 10h3v1H2ZM11 10h3v1H11ZM2 11h3v1H2ZM11 11h3v1H11ZM2 12h4v1H2ZM10 12h4v1H10Z"/><path stroke="none" fill="#b82640" d="M13 5h1v1H13ZM14 6h1v1H14ZM14 7h1v1H14ZM14 8h1v1H14ZM1 10h1v1H1ZM14 10h1v1H14ZM1 11h1v1H1ZM5 11h1v1H5ZM10 11h1v1H10ZM14 11h1v1H14ZM1 12h1v1H1ZM14 12h1v1H14ZM1 13h14v1H1Z"/><path stroke="none" fill="#fffdf2" d="M7 9h2v1H7ZM7 10h2v1H7Z"/><path stroke="none" fill="#77273a" d="M2 14h12v1H2Z"/></svg>볼 선택</h2>
+    <button class="close" aria-label="볼 선택 닫기"><i aria-hidden="true" class="keySurface"></i></button>
+  </header>
+  <div class="bagBody">
+    <div class="ballShowcase">
+      <div class="ballDock"><img id="itemArt" alt=""></div>
+      <div class="ballSpecs">
+        <div class="itemLabels"><span id="itemState"></span><span id="itemStock"></span></div>
+        <h3 id="itemName"></h3>
+        <p id="itemEffect"></p>
+        <div id="itemRate" hidden><span>포획률</span><b></b></div>
+      </div>
+    </div>
+    <div class="pocket">
+      <div id="bagHint"></div>
+      <div id="choices" role="group" aria-label="사용할 볼 선택"></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="app" id="settings" aria-labelledby="settingsTitle">
+  <header class="bar">
+    <h2 id="settingsTitle"><svg class="pixelIcon" data-icon="gear" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="#162438" d="M6 0h4v1H6ZM5 1h1v1H5ZM10 1h1v1H10ZM2 2h2v1H2ZM5 2h1v1H5ZM10 2h1v1H10ZM12 2h2v1H12ZM1 3h1v1H1ZM3 3h2v1H3ZM11 3h2v1H11ZM14 3h1v1H14ZM1 4h1v1H1ZM14 4h1v1H14ZM2 5h1v1H2ZM7 5h2v1H7ZM13 5h1v1H13ZM1 6h2v1H1ZM6 6h1v1H6ZM10 6h1v1H10ZM13 6h2v1H13ZM0 7h1v1H0ZM5 7h1v1H5ZM11 7h1v1H11ZM15 7h1v1H15ZM0 8h1v1H0ZM5 8h1v1H5ZM11 8h1v1H11ZM15 8h1v1H15ZM1 9h2v1H1ZM5 9h1v1H5ZM10 9h1v1H10ZM13 9h2v1H13ZM2 10h1v1H2ZM7 10h2v1H7ZM13 10h1v1H13ZM1 11h1v1H1ZM14 11h1v1H14ZM1 12h1v1H1ZM4 12h2v1H4ZM11 12h2v1H11ZM14 12h1v1H14ZM2 13h2v1H2ZM5 13h1v1H5ZM10 13h1v1H10ZM12 13h2v1H12ZM5 14h1v1H5ZM10 14h1v1H10ZM6 15h4v1H6Z"/><path stroke="none" fill="#fffdf2" d="M6 1h2v1H6ZM6 2h1v1H6ZM2 3h1v1H2ZM5 3h1v1H5ZM13 3h1v1H13ZM2 4h1v1H2ZM1 7h1v1H1ZM7 7h3v1H7ZM7 8h3v1H7ZM8 9h1v1H8Z"/><path stroke="none" fill="#e0f2f3" d="M8 1h2v1H8ZM3 5h1v1H3ZM1 8h1v1H1ZM7 9h1v1H7ZM9 9h1v1H9ZM2 11h1v1H2Z"/><path stroke="none" fill="#92fff6" d="M7 2h2v1H7ZM6 3h4v1H6ZM3 4h9v1H3ZM4 5h2v1H4ZM11 5h1v1H11ZM3 6h2v1H3ZM2 7h3v1H2ZM12 7h1v1H12ZM2 8h3v1H2Z"/><path stroke="none" fill="#48cce5" d="M9 2h1v1H9ZM10 3h1v1H10ZM12 4h2v1H12ZM12 5h1v1H12ZM12 6h1v1H12ZM13 7h2v1H13ZM12 8h3v1H12ZM3 9h2v1H3ZM12 9h1v1H12ZM3 10h3v1H3ZM11 10h1v1H11ZM3 11h9v1H3ZM2 12h1v1H2ZM6 12h2v1H6ZM7 13h1v1H7Z"/><path stroke="none" fill="#257fa8" d="M6 5h1v1H6ZM9 5h2v1H9ZM5 6h1v1H5ZM11 6h1v1H11ZM11 9h1v1H11ZM6 10h1v1H6ZM9 10h2v1H9ZM12 10h1v1H12ZM12 11h2v1H12ZM3 12h1v1H3ZM8 12h3v1H8ZM13 12h1v1H13ZM6 13h1v1H6ZM8 13h2v1H8ZM6 14h3v1H6Z"/><path stroke="none" fill="#b0c8d3" d="M7 6h3v1H7ZM6 7h1v1H6ZM10 7h1v1H10ZM6 8h1v1H6ZM10 8h1v1H10ZM6 9h1v1H6Z"/><path stroke="none" fill="#145f7c" d="M9 14h1v1H9Z"/></svg>기기 설정</h2>
+    <button class="close" aria-label="설정 닫기"><i aria-hidden="true" class="keySurface"></i></button>
+  </header>
+  <div class="settingsScroll">
+    <div class="settingsBody">
+      <div class="tuning">
+        <div class="settingLine">
+          <h3 id="masterName"><svg class="pixelIcon" data-icon="speaker" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="#162438" d="M7 1h2v1H7ZM6 2h1v1H6ZM8 2h1v1H8ZM5 3h1v1H5ZM8 3h1v1H8ZM4 4h1v1H4ZM8 4h1v1H8ZM1 5h3v1H1ZM8 5h1v1H8ZM0 6h1v1H0ZM3 6h1v1H3ZM8 6h1v1H8ZM0 7h1v1H0ZM3 7h1v1H3ZM8 7h1v1H8ZM0 8h1v1H0ZM3 8h1v1H3ZM8 8h1v1H8ZM0 9h1v1H0ZM3 9h1v1H3ZM8 9h1v1H8ZM1 10h3v1H1ZM8 10h1v1H8ZM4 11h1v1H4ZM8 11h1v1H8ZM5 12h1v1H5ZM8 12h1v1H8ZM6 13h1v1H6ZM8 13h1v1H8ZM7 14h2v1H7Z"/><path stroke="none" fill="#92fff6" d="M7 2h1v1H7ZM6 4h1v1H6ZM5 5h2v1H5ZM4 6h3v1H4ZM4 7h3v1H4ZM4 8h1v1H4Z"/><path stroke="none" fill="currentColor" d="M12 2h2v1H12ZM13 3h2v1H13ZM10 4h2v1H10ZM14 4h2v1H14ZM11 5h2v1H11ZM14 5h2v1H14ZM11 6h2v1H11ZM14 6h2v1H14ZM11 7h2v1H11ZM14 7h2v1H14ZM11 8h2v1H11ZM14 8h2v1H14ZM11 9h2v1H11ZM14 9h2v1H14ZM10 10h2v1H10ZM14 10h2v1H14ZM13 11h2v1H13ZM12 12h2v1H12Z"/><path stroke="none" fill="#fffdf2" d="M6 3h1v1H6ZM5 4h1v1H5ZM4 5h1v1H4ZM1 7h1v1H1ZM1 8h1v1H1Z"/><path stroke="none" fill="#48cce5" d="M7 3h1v1H7ZM7 4h1v1H7ZM7 5h1v1H7ZM7 6h1v1H7ZM7 7h1v1H7ZM5 8h3v1H5ZM4 9h4v1H4ZM4 10h3v1H4ZM5 11h2v1H5ZM6 12h1v1H6Z"/><path stroke="none" fill="#e0f2f3" d="M1 6h2v1H1Z"/><path stroke="none" fill="#b0c8d3" d="M2 7h1v1H2ZM2 8h1v1H2ZM1 9h2v1H1Z"/><path stroke="none" fill="#257fa8" d="M7 10h1v1H7ZM7 11h1v1H7ZM7 12h1v1H7ZM7 13h1v1H7Z"/></svg>전체 소리</h3>
+          <button id="sound" class="switch" aria-labelledby="masterName"><span></span></button>
+        </div>
+        <div class="channel">
+          <div class="settingLine">
+            <h3 id="musicName"><svg class="pixelIcon" data-icon="music" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="#162438" d="M11 0h4v1H11ZM7 1h4v1H7ZM14 1h1v1H14ZM3 2h4v1H3ZM14 2h1v1H14ZM3 3h1v1H3ZM11 3h2v1H11ZM14 3h1v1H14ZM3 4h1v1H3ZM8 4h3v1H8ZM12 4h1v1H12ZM14 4h1v1H14ZM3 5h1v1H3ZM5 5h3v1H5ZM12 5h1v1H12ZM14 5h1v1H14ZM3 6h1v1H3ZM5 6h1v1H5ZM12 6h1v1H12ZM14 6h1v1H14ZM3 7h1v1H3ZM5 7h1v1H5ZM12 7h1v1H12ZM14 7h1v1H14ZM3 8h1v1H3ZM5 8h1v1H5ZM10 8h3v1H10ZM14 8h1v1H14ZM3 9h1v1H3ZM5 9h1v1H5ZM9 9h1v1H9ZM14 9h1v1H14ZM2 10h2v1H2ZM5 10h1v1H5ZM8 10h1v1H8ZM14 10h1v1H14ZM1 11h1v1H1ZM5 11h1v1H5ZM8 11h1v1H8ZM13 11h1v1H13ZM0 12h1v1H0ZM5 12h1v1H5ZM9 12h4v1H9ZM0 13h1v1H0ZM5 13h1v1H5ZM1 14h4v1H1Z"/><path stroke="none" fill="#fff39a" d="M11 1h1v1H11ZM7 2h1v1H7ZM4 3h1v1H4ZM10 9h2v1H10ZM9 10h1v1H9ZM2 11h2v1H2ZM1 12h1v1H1Z"/><path stroke="none" fill="#ffdf51" d="M12 1h2v1H12ZM8 2h4v1H8ZM5 3h3v1H5ZM4 4h1v1H4ZM4 5h1v1H4ZM4 6h1v1H4ZM4 7h1v1H4ZM4 8h1v1H4ZM4 9h1v1H4ZM12 9h2v1H12ZM4 10h1v1H4ZM10 10h2v1H10ZM4 11h1v1H4ZM9 11h1v1H9ZM2 12h2v1H2ZM1 13h1v1H1Z"/><path stroke="none" fill="#f69632" d="M12 2h2v1H12ZM8 3h3v1H8ZM13 3h1v1H13ZM5 4h3v1H5ZM13 4h1v1H13ZM13 5h1v1H13ZM13 6h1v1H13ZM13 7h1v1H13ZM13 8h1v1H13ZM12 10h2v1H12ZM10 11h3v1H10ZM4 12h1v1H4ZM2 13h3v1H2Z"/></svg>배경음악</h3>
+            <button id="music" class="switch" aria-labelledby="musicName"><span></span></button>
+          </div>
+          <label class="level"><input id="musicLevel" type="range" aria-label="배경음악 음량" min="0" max="100" step="1"><b aria-hidden="true"></b></label>
+        </div>
+        <div class="channel">
+          <div class="settingLine">
+            <h3 id="effectName"><svg class="pixelIcon" data-icon="audio" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="#162438" d="M7 0h2v1H7ZM6 1h1v1H6ZM9 1h1v1H9ZM6 2h1v1H6ZM9 2h1v1H9ZM4 3h1v1H4ZM6 3h1v1H6ZM9 3h1v1H9ZM3 4h1v1H3ZM5 4h2v1H5ZM9 4h1v1H9ZM11 4h1v1H11ZM3 5h1v1H3ZM5 5h2v1H5ZM9 5h2v1H9ZM12 5h1v1H12ZM1 6h3v1H1ZM5 6h2v1H5ZM9 6h2v1H9ZM12 6h3v1H12ZM0 7h1v1H0ZM2 7h2v1H2ZM5 7h2v1H5ZM9 7h2v1H9ZM12 7h2v1H12ZM15 7h1v1H15ZM0 8h1v1H0ZM2 8h2v1H2ZM5 8h2v1H5ZM9 8h2v1H9ZM12 8h2v1H12ZM15 8h1v1H15ZM1 9h3v1H1ZM5 9h2v1H5ZM9 9h2v1H9ZM12 9h3v1H12ZM3 10h1v1H3ZM5 10h2v1H5ZM9 10h2v1H9ZM12 10h1v1H12ZM3 11h1v1H3ZM5 11h2v1H5ZM9 11h2v1H9ZM12 11h1v1H12ZM4 12h1v1H4ZM6 12h1v1H6ZM9 12h1v1H9ZM11 12h1v1H11ZM6 13h1v1H6ZM9 13h1v1H9ZM6 14h1v1H6ZM9 14h1v1H9ZM7 15h2v1H7Z"/><path stroke="none" fill="#fffdf2" d="M7 1h2v1H7ZM4 4h1v1H4ZM11 5h1v1H11ZM1 7h1v1H1ZM14 7h1v1H14Z"/><path stroke="none" fill="#92fff6" d="M7 2h2v1H7ZM7 3h2v1H7ZM7 4h2v1H7ZM4 5h1v1H4ZM7 5h2v1H7ZM4 6h1v1H4ZM11 6h1v1H11ZM4 7h1v1H4ZM11 7h1v1H11Z"/><path stroke="none" fill="#48cce5" d="M7 6h2v1H7ZM7 7h2v1H7ZM1 8h1v1H1ZM4 8h1v1H4ZM7 8h2v1H7ZM11 8h1v1H11ZM14 8h1v1H14ZM4 9h1v1H4ZM7 9h2v1H7ZM11 9h1v1H11ZM4 10h1v1H4ZM7 10h2v1H7ZM11 10h1v1H11Z"/><path stroke="none" fill="#257fa8" d="M4 11h1v1H4ZM7 11h2v1H7ZM11 11h1v1H11ZM7 12h2v1H7ZM7 13h2v1H7ZM7 14h2v1H7Z"/></svg>효과음과 울음소리</h3>
+            <button id="effects" class="switch" aria-labelledby="effectName"><span></span></button>
+          </div>
+          <label class="level"><input id="effectLevel" type="range" aria-label="효과음과 울음소리 음량" min="0" max="100" step="1"><b aria-hidden="true"></b></label>
+        </div>
+        <div class="settingLine">
+          <h3 id="motionName"><svg class="pixelIcon" data-icon="motion" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="#162438" d="M5 1h2v1H5ZM5 2h1v1H5ZM7 2h2v1H7ZM5 3h1v1H5ZM9 3h2v1H9ZM5 4h1v1H5ZM11 4h2v1H11ZM5 5h1v1H5ZM13 5h2v1H13ZM5 6h1v1H5ZM14 6h2v1H14ZM5 7h1v1H5ZM15 7h1v1H15ZM5 8h1v1H5ZM14 8h2v1H14ZM5 9h1v1H5ZM11 9h3v1H11ZM5 10h1v1H5ZM10 10h2v1H10ZM5 11h1v1H5ZM8 11h2v1H8ZM5 12h1v1H5ZM7 12h1v1H7ZM5 13h2v1H5Z"/><path stroke="none" fill="#fff39a" d="M6 2h1v1H6Z"/><path stroke="none" fill="#fffdf2" d="M6 3h1v1H6Z"/><path stroke="none" fill="#ffdf51" d="M7 3h2v1H7ZM6 4h5v1H6ZM6 5h6v1H6ZM6 6h6v1H6ZM6 7h5v1H6ZM6 8h5v1H6ZM6 9h3v1H6ZM6 10h2v1H6ZM6 11h1v1H6Z"/><path stroke="none" fill="currentColor" d="M1 4h3v1H1ZM0 7h4v1H0ZM1 10h3v1H1Z"/><path stroke="none" fill="#f69632" d="M12 5h1v1H12ZM12 6h2v1H12ZM11 7h4v1H11ZM11 8h3v1H11ZM9 9h2v1H9ZM8 10h2v1H8ZM7 11h1v1H7ZM6 12h1v1H6Z"/></svg>애니메이션</h3>
+          <button id="motion" class="switch" aria-labelledby="motionName"><span></span></button>
+        </div>
+        <p id="motionHint" hidden>기기의 동작 줄이기 설정을 따르고 있어요.</p>
+        <p id="prefsWarning" role="status" hidden>이 창에서만 설정이 유지돼요.</p>
+      </div>
+      <aside class="shortcutBoard" aria-labelledby="shortcutsName">
+        <h3 id="shortcutsName"><svg class="pixelIcon" data-icon="keys" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path stroke="none" fill="#162438" d="M1 2h14v1H1ZM0 3h1v1H0ZM15 3h1v1H15ZM0 4h1v1H0ZM15 4h1v1H15ZM0 5h1v1H0ZM15 5h1v1H15ZM0 6h1v1H0ZM15 6h1v1H15ZM0 7h1v1H0ZM15 7h1v1H15ZM0 8h1v1H0ZM15 8h1v1H15ZM0 9h1v1H0ZM15 9h1v1H15ZM0 10h1v1H0ZM15 10h1v1H15ZM0 11h1v1H0ZM15 11h1v1H15ZM0 12h1v1H0ZM15 12h1v1H15ZM1 13h14v1H1Z"/><path stroke="none" fill="#fffdf2" d="M1 3h3v1H1ZM1 4h1v1H1ZM1 5h1v1H1ZM1 6h1v1H1ZM1 7h1v1H1ZM1 8h1v1H1ZM1 9h1v1H1ZM1 10h1v1H1Z"/><path stroke="none" fill="#e0f2f3" d="M4 3h11v1H4Z"/><path stroke="none" fill="#314662" d="M2 4h12v1H2ZM2 5h1v1H2ZM5 5h1v1H5ZM8 5h1v1H8ZM11 5h1v1H11ZM2 6h12v1H2ZM2 7h1v1H2ZM5 7h1v1H5ZM8 7h1v1H8ZM11 7h1v1H11ZM2 8h12v1H2ZM2 9h2v1H2ZM12 9h2v1H12ZM2 10h12v1H2Z"/><path stroke="none" fill="#b0c8d3" d="M14 4h1v1H14ZM14 5h1v1H14ZM14 6h1v1H14ZM14 7h1v1H14ZM14 8h1v1H14ZM14 9h1v1H14ZM14 10h1v1H14ZM1 11h14v1H1Z"/><path stroke="none" fill="#92fff6" d="M3 5h2v1H3ZM6 5h2v1H6ZM9 5h2v1H9ZM12 5h2v1H12ZM3 7h2v1H3ZM6 7h2v1H6ZM9 7h2v1H9ZM12 7h2v1H12ZM4 9h8v1H4Z"/><path stroke="none" fill="#5c7a93" d="M1 12h14v1H1Z"/></svg>키보드 단축키</h3>
+        <ul>
+          <li><kbd>1</kbd>볼 선택</li>
+          <li><kbd>2</kbd>탐색</li>
+          <li><kbd>3</kbd>던지기</li>
+          <li><kbd>M</kbd>월드맵</li>
+          <li><kbd>D</kbd>도감</li>
+          <li><kbd>S</kbd>설정</li>
+          <li><kbd>Esc</kbd>뒤로</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
 </dialog>
 </body>
 </html>
-
